@@ -90,6 +90,14 @@ This runs all 4 phases:
 3. **Phase 3 — After Memory:** Runs `recall` + `reflect` + Groq triage, citing `RB-PG-042`, blocking `max_connections > 300`, and providing the exact `pg_terminate_backend` SQL and `kubectl set env` rollback command.
 4. **Phase 4 — Impact Summary:** Side-by-side comparison table.
 
+### 5. Run the Streamlit UI
+
+```bash
+streamlit run app.py
+```
+
+Click **Run Incident Triage** to run the same Before Memory vs After Memory workflow side-by-side in your browser with the Hindsight memory trace (`Retain → Recall → Reflect`) and comparison table.
+
 ### Useful CLI Flags
 
 ```bash
