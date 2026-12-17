@@ -21,6 +21,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -229,17 +230,22 @@ class LocalJSONMemoryStore:
             return []
 
     def _save(self) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self.records, indent=2), encoding="utf-8")
-
-    def close(self) -> None:
-        self._close_client(self.hindsight_client)
-        self.hindsight_client = None
+        payload = json.dumps(self.records, indent=2)
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self.path.write_text(payload, encoding="utf-8")
+        except OSError:
+            fallback_path = Path(tempfile.gettempdir()) / self.path.name
+            fallback_path.write_text(payload, encoding="utf-8")
+            self.path = fallback_path
 
     def reset(self) -> None:
         self.records = []
-        if self.path.exists():
-            self.path.unlink()
+        try:
+            if self.path.exists():
+                self.path.unlink()
+        except OSError:
+            pass
 
     def retain(
         self,

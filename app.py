@@ -5,6 +5,7 @@ Wraps `agent.py` to showcase Before Memory vs After Memory (Hindsight + Groq).
 
 from __future__ import annotations
 
+import os
 import time
 import streamlit as st
 
@@ -40,8 +41,20 @@ COMPARISON_ROWS = [
 ]
 
 
+def sync_streamlit_secrets() -> None:
+    """Copy top-level string secrets from st.secrets into os.environ when deployed on Streamlit Cloud."""
+    try:
+        for key, value in st.secrets.items():
+            if isinstance(value, str) and value.strip() and not os.environ.get(key):
+                os.environ[key] = value.strip()
+    except Exception:
+        # No secrets.toml present locally; rely on .env or environment variables
+        pass
+
+
 def run_triage_workflow(log_text: str, offline_mode: bool) -> dict:
     """Execute Before Memory -> Hindsight Retain -> After Memory using IncidentResponseAgent."""
+    sync_streamlit_secrets()
     config = AgentConfig.from_env(offline_mode=offline_mode)
     agent = IncidentResponseAgent(config)
     try:
@@ -109,6 +122,7 @@ def main() -> None:
             value=False,
             help="Skip live Groq and Hindsight calls and use deterministic local fallbacks.",
         )
+        sync_streamlit_secrets()
         preview_cfg = AgentConfig.from_env(offline_mode=offline_mode)
         st.markdown(f"**Groq Fallback Chain:**\n`{' → '.join(preview_cfg.groq_models)}`")
         st.markdown(f"**Hindsight Endpoint:**\n`{preview_cfg.hindsight_base_url}`")
