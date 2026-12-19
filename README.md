@@ -1,4 +1,4 @@
-# HackwithHyderabad 4.0 — Incident Response Agent
+# Incident Response Agent
 
 An SRE Incident Response & Triage CLI Agent powered by **Hindsight Memory** (`retain`, `recall`, `reflect`) and **Groq** high-speed inference with multi-model fallback and resilient local JSON memory fallback.
 
